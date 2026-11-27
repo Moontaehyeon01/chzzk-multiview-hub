@@ -1,14 +1,28 @@
 // ─── 💡 계정별 독립된 스토리지 키 생성 엔진 ───
+// 접근 토큰은 로그인할 때마다 바뀌므로, 바뀌지 않는 네이버 회원 고유 ID 로 키를 만듭니다.
 function getStorageKey() {
     const isLoggedIn = localStorage.getItem("isNaverLoggedIn");
-    const naverToken = localStorage.getItem("naver_token") || "guest";
+    const naverUserId = localStorage.getItem("naver_user_id");
 
-    if (isLoggedIn === "true" && naverToken !== "guest") {
-        const userHash = naverToken.substring(0, 10).replace(/[^a-zA-Z0-9]/g, "");
-        return `chzzk_streamers_${userHash}`;
+    if (isLoggedIn === "true" && naverUserId) {
+        const userKey = naverUserId.replace(/[^a-zA-Z0-9_-]/g, "");
+        return `chzzk_streamers_${userKey}`;
     }
     return 'chzzk_streamers_guest';
 }
+
+// ─── 🛡️ API 에서 받은 글자를 HTML 로 넣기 전에 특수문자를 바꿔 둡니다 ───
+// 방송 제목 · 채널 소개는 스트리머가 직접 쓰는 글이라, 그대로 innerHTML 에 넣으면 스크립트가 실행될 수 있습니다.
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+const CHANNEL_ID_PATTERN = /^[0-9a-f]{32}$/i;
 
 let streamerList = [];
 
@@ -27,36 +41,75 @@ let timerInterval = null;
 let clockInterval = null;
 
 // ─── 🔄 돔 로드 완료 시 구동 인터페이스 ───
-window.onload = function () {
-    parseNaverToken();       
-    loadStreamerList();      
-    renderAuthArea();        
-    renderDashboard();       
-    startTimer();            
-    startLiveClock();        
+window.onload = async function () {
+    await parseNaverToken();
+    await ensureNaverUserId();
+    loadStreamerList();
+    renderAuthArea();
+    renderDashboard();
+    startTimer();
+    startLiveClock();
 };
 
 // ─── 🔑 네이버 ID 로그인 / 로그아웃 인증 통합 엔진 ───
 function loginWithNaver() {
     const clientId = "j3tH6p6wtV4x1UQsiygr";
-    const redirectUri = encodeURIComponent("http://127.0.0.1:5500/03_Web/myweb/index.html");
-    const state = Math.random().toString(36).substr(2, 9);
+    // 지금 열려 있는 주소 기준으로 index.html 로 돌아오게 합니다 (예: http://localhost:3000/index.html).
+    // 이 주소는 네이버 개발자 센터의 Callback URL 에 등록되어 있어야 합니다.
+    const redirectUri = encodeURIComponent(new URL("index.html", window.location.href).href);
+    const state = Math.random().toString(36).slice(2, 11);
 
     const naverAuthUrl = `https://nid.naver.com/oauth2.0/authorize?response_type=token&client_id=${clientId}&redirect_uri=${redirectUri}&state=${state}`;
     window.location.href = naverAuthUrl;
 }
 
-function parseNaverToken() {
+async function parseNaverToken() {
     const hash = window.location.hash;
     if (hash && hash.includes("access_token")) {
         const params = new URLSearchParams(hash.replace("#", "?"));
         const token = params.get("access_token");
+        window.history.replaceState({}, document.title, window.location.pathname);
 
         if (token) {
-            localStorage.setItem("isNaverLoggedIn", "true");
-            localStorage.setItem("naver_token", token);
-            window.history.replaceState({}, document.title, window.location.pathname);
+            const userId = await fetchNaverUserId(token);
+            if (userId) {
+                localStorage.setItem("isNaverLoggedIn", "true");
+                localStorage.setItem("naver_token", token);
+                localStorage.setItem("naver_user_id", userId);
+            } else {
+                alert("네이버 회원 정보를 불러오지 못해 로그인하지 못했습니다. 서버가 켜져 있는지 확인하세요.");
+            }
         }
+    }
+}
+
+// 서버 프록시를 거쳐 네이버 회원 고유 ID 를 받아 옵니다.
+async function fetchNaverUserId(token) {
+    try {
+        const response = await fetch("http://localhost:3000/api/naver/me", {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!response.ok) return null;
+        const data = await response.json();
+        return data.id || null;
+    } catch (error) {
+        console.error("네이버 회원 정보 조회 실패:", error);
+        return null;
+    }
+}
+
+// 이번 수정 전에 로그인해 둔 경우처럼 회원 ID 가 없으면 저장된 토큰으로 한 번 더 받아 옵니다.
+async function ensureNaverUserId() {
+    if (localStorage.getItem("isNaverLoggedIn") !== "true" || localStorage.getItem("naver_user_id")) return;
+
+    const token = localStorage.getItem("naver_token");
+    const userId = token ? await fetchNaverUserId(token) : null;
+    if (userId) {
+        localStorage.setItem("naver_user_id", userId);
+    } else {
+        // 토큰이 만료되었으면 로그아웃 상태로 돌립니다.
+        localStorage.removeItem("isNaverLoggedIn");
+        localStorage.removeItem("naver_token");
     }
 }
 
@@ -84,6 +137,7 @@ function renderAuthArea() {
 function logoutNaver() {
     localStorage.removeItem("isNaverLoggedIn");
     localStorage.removeItem("naver_token");
+    localStorage.removeItem("naver_user_id");
     streamerList = [];
 
     const logoutWindow = window.open(
@@ -169,7 +223,7 @@ async function addStreamer() {
         return;
     }
 
-    if (inputValue.length === 32) {
+    if (CHANNEL_ID_PATTERN.test(inputValue)) {
         executeRegistration(inputValue);
         input.value = "";
         return;
@@ -211,10 +265,10 @@ async function addStreamer() {
             };
 
             row.innerHTML = `
-                <img class="search-avatar" src="${chImg}" alt="avatar" onerror="this.onerror=null; this.src='${GLOBAL_DEFAULT_AVATAR}';">
+                <img class="search-avatar" src="${escapeHtml(chImg)}" alt="avatar" onerror="this.onerror=null; this.src='${GLOBAL_DEFAULT_AVATAR}';">
                 <div class="search-info">
-                    <div class="search-name">${chName}</div>
-                    <div class="search-sub">${chDesc}</div>
+                    <div class="search-name">${escapeHtml(chName)}</div>
+                    <div class="search-sub">${escapeHtml(chDesc)}</div>
                 </div>
                 <div class="add-action-text">+ 추가</div>
             `;
@@ -289,9 +343,10 @@ async function renderDashboard() {
             errorCard.onclick = () => window.open(`https://chzzk.naver.com/live/${channelId}`, '_blank');
             errorCard.innerHTML = `
                 <p style="color:#ff4b4b; margin:0 0 10px 0;">⚠️ 로드 실패</p>
-                <small style="color:#777; word-break:break-all;">ID: ${channelId}</small>
-                <button class="delete-btn" style="margin-top:auto; text-align:right;" onclick="deleteStreamer(event, '${channelId}')">삭제</button>
+                <small style="color:#777; word-break:break-all;">ID: ${escapeHtml(channelId)}</small>
+                <button class="delete-btn" style="margin-top:auto; text-align:right;">삭제</button>
             `;
+            errorCard.querySelector('.delete-btn').addEventListener('click', (event) => deleteStreamer(event, channelId));
             tempFragment.appendChild(errorCard);
             return;
         }
@@ -303,8 +358,8 @@ async function renderDashboard() {
         const openDate = data.openDate;
 
         // 아이콘 중복 노출 버그 완벽 수정
-        const liveCategory = data.liveCategoryValue 
-            ? `🕹️ ${data.liveCategoryValue}` 
+        const liveCategory = data.liveCategoryValue
+            ? `🕹️ ${data.liveCategoryValue}`
             : (isLive ? "🎮 종합 게임" : "💤 오프라인");
 
         if (isLive) liveCount++;
@@ -326,25 +381,26 @@ async function renderDashboard() {
 
         card.innerHTML = `
             <div class="thumbnail-box">
-                <img src="${thumbnailUrl}" alt="thumbnail" onerror="this.onerror=null; this.src='${GLOBAL_DEFAULT_AVATAR}';">
+                <img src="${escapeHtml(thumbnailUrl)}" alt="thumbnail" onerror="this.onerror=null; this.src='${GLOBAL_DEFAULT_AVATAR}';">
                 ${isLive ? `<div class="viewer-tag">🔴 ${viewerCount}명</div>` : `<div class="offline-tag">OFFLINE</div>`}
             </div>
             <div class="card-info">
-                <div class="streamer-name">${streamerName}</div>
-                <div class="stream-title">${isLive ? liveTitle : '방송 종료 상태입니다.'}</div>
-                
+                <div class="streamer-name">${escapeHtml(streamerName)}</div>
+                <div class="stream-title">${isLive ? escapeHtml(liveTitle) : '방송 종료 상태입니다.'}</div>
+
                 <div class="stream-category" style="font-size: 12px; color: #00ffa3; margin-bottom: 8px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    ${liveCategory}
+                    ${escapeHtml(liveCategory)}
                 </div>
 
                 <div class="status-footer">
-                    <span class="status-badge ${isLive ? 'live' : 'off'}" data-opendate="${openDate || ''}">
+                    <span class="status-badge ${isLive ? 'live' : 'off'}" data-opendate="${escapeHtml(openDate || '')}">
                         ${isLive ? `● 방송중 (${calculateLiveDuration(openDate)})` : '● 오프라인'}
                     </span>
-                    <button class="delete-btn" onclick="deleteStreamer(event, '${channelId}')">삭제</button>
+                    <button class="delete-btn">삭제</button>
                 </div>
             </div>
         `;
+        card.querySelector('.delete-btn').addEventListener('click', (event) => deleteStreamer(event, channelId));
         tempFragment.appendChild(card);
     });
 

@@ -501,3 +501,106 @@ h3 {
     font-size: 11px;
     color: #494f57;
 }
+
+/* ─── 📱 모바일 화면 (폭 640px 이하) ───
+   상단 메뉴: 한 줄에 다 넣으면 로고 글자가 여러 줄로 꺾이고 로그인 버튼이 잘려서,
+   1줄: 로고 + 로그인 / 2줄: 팔로우 · 멀티뷰 메뉴 로 나눕니다.
+   본문: 화면보다 넓은 상자가 있으면 휴대폰이 페이지 전체를 축소해 보여 주므로, 가로 배치를 세로로 바꿉니다. */
+@media (max-width: 640px) {
+    #auth-area {
+        padding-right: 0;
+        min-width: 0;
+    }
+
+    .main-content {
+        padding: 24px 14px;
+    }
+
+    /* 팔로우 화면: 검색 상자와 요약판을 위아래로 */
+    .management-wrapper {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .control-box {
+        padding: 14px;
+        min-width: 0;
+    }
+
+    .control-box input {
+        min-width: 0;
+    }
+
+    .control-box button {
+        padding: 12px 14px;
+    }
+
+    /* 멀티뷰 화면: 영상 카드 한 줄에 하나, 선택 안내와 팝업 버튼 줄바꿈 허용 */
+    .video-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .selector-title {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* 하단 링크 한 줄에 하나 */
+    .main-footer .footer-section {
+        min-width: 0;
+    }
+
+    .main-footer .links-zone ul {
+        grid-template-columns: 1fr;
+    }
+
+    nav {
+        padding: 10px 14px;
+    }
+
+    nav .nav-container {
+        flex-wrap: wrap;
+        row-gap: 10px;
+    }
+
+    nav .nav-left-group {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    nav .nav-left-group img {
+        width: 28px !important;
+        height: 28px !important;
+    }
+
+    nav .nav-left-group h3 {
+        font-size: 16px !important;
+        white-space: nowrap;
+    }
+
+    nav ul {
+        order: 3;
+        width: 100%;
+        margin-left: 0 !important;
+    }
+
+    nav ul li {
+        flex: 1;
+        padding: 8px 12px;
+    }
+
+    #auth-area button {
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+        white-space: nowrap;
+    }
+
+    #auth-area span {
+        font-size: 12px !important;
+        white-space: nowrap;
+    }
+
+    #auth-area > div {
+        gap: 8px !important;
+    }
+}

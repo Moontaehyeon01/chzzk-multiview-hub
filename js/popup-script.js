@@ -1,25 +1,25 @@
-let activeHlsInstances = [];  
-let openedChatWindows = [];   
+let activeHlsInstances = [];
+let openedChatWindows = [];
 
 // ─── 🔄 돔 로드 완료 시 통합 구동 인터페이스 ───
 document.addEventListener("DOMContentLoaded", () => {
-    
+
     // 🔒 1. 로그인 연동 및 부적절 접근 철벽 차단 엔진 (Key 동기화)
-    const isLoggedIn = localStorage.getItem("isNaverLoggedIn"); 
+    const isLoggedIn = localStorage.getItem("isNaverLoggedIn");
     const urlParams = new URLSearchParams(window.location.search);
     const hasData = urlParams.has('data');
 
     if (!hasData && isLoggedIn !== "true") {
         alert("🔒 올바르지 않은 접근이거나 로그인이 필요한 서비스입니다.");
         window.close();
-        return; 
+        return;
     }
 
     // ❌ 2. 상단 [멀티뷰 닫기] 버튼 제어 및 UI/UX 인터랙션 바인딩
     const closeBtn = document.getElementById('close-popup-btn');
     if (closeBtn) {
         closeBtn.addEventListener('click', () => {
-            closeAllResources(); 
+            closeAllResources();
         });
 
         closeBtn.addEventListener('mouseover', () => {
@@ -53,12 +53,19 @@ function buildMultiPlayers() {
         return;
     }
 
-    const decoded = decodeURIComponent(rawData);
-    const items = decoded.split(',');
+    // 멀티뷰 화면이 JSON 배열로 넘겨 줍니다 (URLSearchParams 가 이미 디코딩해 줌).
+    let items = [];
+    try {
+        items = JSON.parse(rawData);
+        if (!Array.isArray(items)) throw new Error("배열이 아님");
+    } catch (e) {
+        grid.innerHTML = "<p style='padding:20px; color:#fff;'>방송 데이터를 읽지 못했습니다. 멀티뷰 화면에서 다시 열어 주세요.</p>";
+        return;
+    }
     grid.innerHTML = "";
 
     const totalCount = items.length;
-    grid.classList.remove('cols-1', 'cols-2', 'cols-3', 'cols-4', 'cols-6'); 
+    grid.classList.remove('cols-1', 'cols-2', 'cols-3', 'cols-4', 'cols-6');
 
     if (totalCount <= 2) {
         grid.classList.add('cols-2');
@@ -68,26 +75,22 @@ function buildMultiPlayers() {
         grid.classList.add('cols-3');
     }
 
-    items.forEach((itemStr, idx) => {
-        const parts = itemStr.split('|||');
-        if (parts.length < 3) return;
+    items.forEach((item, idx) => {
+        if (!item || !item.url) return;
 
-        const m3u8Url = parts[0];
-        const streamerName = parts[1];
+        const m3u8Url = item.url;
+        const streamerName = item.name || "스트리머";
 
-        let avatarUrl = parts[2];
-        if (avatarUrl && avatarUrl.includes('%25')) {
-            avatarUrl = decodeURIComponent(avatarUrl);
-        }
+        let avatarUrl = item.avatar;
 
         const DEFAULT_AVATAR = "https://img.icons8.com/windows/512/00ffa3/user-male-circle.png";
         if (!avatarUrl || avatarUrl === "undefined" || avatarUrl.includes("default_thumbnail")) {
             avatarUrl = DEFAULT_AVATAR;
         }
 
-        const channelId = parts[3] || "";
-        const streamTitle = parts[4] || "방송 제목이 없습니다.";
-        const streamCategory = parts[5] || "🎮 종합 게임"; 
+        const channelId = item.channelId || "";
+        const streamTitle = item.title || "방송 제목이 없습니다.";
+        const streamCategory = item.category || "🎮 종합 게임";
 
         const card = document.createElement('div');
         card.className = "popup-video-card";
@@ -101,24 +104,24 @@ function buildMultiPlayers() {
         avatarImg.src = avatarUrl;
         avatarImg.alt = "avatar";
         avatarImg.onerror = function () {
-            this.onerror = null; 
+            this.onerror = null;
             this.src = DEFAULT_AVATAR;
         };
 
         const textGroup = document.createElement('div');
         textGroup.style.display = "flex";
         textGroup.style.flexDirection = "row";
-        textGroup.style.alignItems = "center";      
+        textGroup.style.alignItems = "center";
         textGroup.style.flexGrow = "1";
-        textGroup.style.minWidth = "0";             
-        textGroup.style.gap = "10px";               
+        textGroup.style.minWidth = "0";
+        textGroup.style.gap = "10px";
 
         const nameDiv = document.createElement('div');
         nameDiv.className = "name";
         nameDiv.style.fontWeight = "bold";
         nameDiv.style.color = "#fff";
         nameDiv.style.fontSize = "14px";
-        nameDiv.style.flexShrink = "0";             
+        nameDiv.style.flexShrink = "0";
         nameDiv.innerText = streamerName;
 
         const categorySpan = document.createElement('span');
@@ -130,7 +133,7 @@ function buildMultiPlayers() {
         categorySpan.style.borderRadius = "4px";
         categorySpan.style.border = "1px solid rgba(0, 255, 163, 0.2)";
         categorySpan.style.whiteSpace = "nowrap";
-        categorySpan.style.flexShrink = "0";        
+        categorySpan.style.flexShrink = "0";
         categorySpan.innerText = streamCategory;
 
         const titleDiv = document.createElement('div');
@@ -139,8 +142,8 @@ function buildMultiPlayers() {
         titleDiv.style.color = "#aaa";
         titleDiv.style.whiteSpace = "nowrap";
         titleDiv.style.overflow = "hidden";
-        titleDiv.style.textOverflow = "ellipsis";   
-        titleDiv.style.flexGrow = "1";              
+        titleDiv.style.textOverflow = "ellipsis";
+        titleDiv.style.flexGrow = "1";
         titleDiv.innerText = streamTitle;
 
         textGroup.appendChild(nameDiv);
@@ -189,8 +192,8 @@ function buildMultiPlayers() {
                 maxBufferLength: 2,
                 maxMaxBufferLength: 4,
                 maxBufferSize: 10 * 1024 * 1024, // 한 영상당 버퍼 최대 10MB 강제 제한
-                backBufferLength: 0,      
-                enableWorker: true,       
+                backBufferLength: 0,
+                enableWorker: true,
                 progressive: true
             });
 
@@ -223,7 +226,7 @@ function toggleChatViewer(channelId) {
     const parentWidth = window.outerWidth;
 
     const popupWidth = 360;
-    const popupHeight = window.outerHeight - 60; 
+    const popupHeight = window.outerHeight - 60;
 
     const popupLeft = parentLeft + parentWidth;
     const popupTop = parentTop;
@@ -253,8 +256,8 @@ function closeAllResources() {
     activeHlsInstances.forEach(instance => {
         if (instance) {
             try {
-                instance.detachMedia(); 
-                instance.destroy();     
+                instance.detachMedia();
+                instance.destroy();
             } catch (e) {
                 console.error("HLS 팝업 인스턴스 파괴 실패:", e);
             }

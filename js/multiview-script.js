@@ -1,12 +1,23 @@
+// 접근 토큰은 로그인할 때마다 바뀌므로, 바뀌지 않는 네이버 회원 고유 ID 로 키를 만듭니다 (index-script.js 와 같은 규칙).
 function getStorageKey() {
     const isLoggedIn = localStorage.getItem("isNaverLoggedIn");
-    const naverToken = localStorage.getItem("naver_token") || "guest";
+    const naverUserId = localStorage.getItem("naver_user_id");
 
-    if (isLoggedIn === "true" && naverToken !== "guest") {
-        const userHash = naverToken.substring(0, 10).replace(/[^a-zA-Z0-9]/g, "");
-        return `chzzk_streamers_${userHash}`;
+    if (isLoggedIn === "true" && naverUserId) {
+        const userKey = naverUserId.replace(/[^a-zA-Z0-9_-]/g, "");
+        return `chzzk_streamers_${userKey}`;
     }
     return 'chzzk_streamers_guest';
+}
+
+// API 에서 받은 글자를 HTML 로 넣기 전에 특수문자를 바꿔 둡니다 (방송 제목 등에 스크립트가 들어와도 실행되지 않게).
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 let streamerList = [];
@@ -24,17 +35,18 @@ let timerInterval = null;
 let clockInterval = null;
 
 window.onload = function () {
-    loadStreamerList();      
-    renderAuthArea();        
-    initStreamerSelector();  
-    startTimer();            
-    startLiveClock();        
+    loadStreamerList();
+    renderAuthArea();
+    initStreamerSelector();
+    startTimer();
+    startLiveClock();
 };
 
 function loginWithNaver() {
     const clientId = "j3tH6p6wtV4x1UQsiygr";
-    const redirectUri = encodeURIComponent("http://localhost:3000/index.html");
-    const state = Math.random().toString(36).substr(2, 9);
+    // 지금 열려 있는 주소 기준으로 index.html 로 돌아오게 합니다 (네이버 개발자 센터 Callback URL 에 등록 필요).
+    const redirectUri = encodeURIComponent(new URL("index.html", window.location.href).href);
+    const state = Math.random().toString(36).slice(2, 11);
     window.location.href = `https://nid.naver.com/oauth2.0/authorize?response_type=token&client_id=${clientId}&redirect_uri=${redirectUri}&state=${state}`;
 }
 
@@ -62,6 +74,7 @@ function renderAuthArea() {
 function logoutNaver() {
     localStorage.removeItem("isNaverLoggedIn");
     localStorage.removeItem("naver_token");
+    localStorage.removeItem("naver_user_id");
     streamerList = [];
 
     const logoutWindow = window.open("https://nid.naver.com/nidlogin.logout", "naver_logout_hidden_multi", "width=10,height=10,left=9999,top=9999");
@@ -111,13 +124,14 @@ async function initStreamerSelector() {
 
         if (isLive) {
             label.innerHTML = `
-                <input type="checkbox" value="${realLiveNo}" data-channel="${channelId}" onchange="handleStreamSelection(this)">
-                <span>🟢 ${streamerName}</span>
+                <input type="checkbox" value="${escapeHtml(realLiveNo)}" data-channel="${escapeHtml(channelId)}">
+                <span>🟢 ${escapeHtml(streamerName)}</span>
             `;
+            label.querySelector('input').addEventListener('change', (event) => handleStreamSelection(event.target));
         } else {
             label.innerHTML = `
                 <input type="checkbox" value="" disabled style="opacity: 0.5;">
-                <span style="color: #666; cursor: not-allowed;">⚫ ${streamerName} (오프라인)</span>
+                <span style="color: #666; cursor: not-allowed;">⚫ ${escapeHtml(streamerName)} (오프라인)</span>
             `;
         }
         tempFragment.appendChild(label);
@@ -277,16 +291,16 @@ async function handleStreamSelection(checkbox) {
             card.innerHTML = `
                 <div class="player-info-bar" style="display: flex; align-items: center; justify-content: space-between;">
                     <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1; min-width: 0;">
-                        <img class="avatar" src="${avatarUrl}" alt="profile" style="flex-shrink: 0;" onerror="this.onerror=null; this.src='${GLOBAL_DEFAULT_AVATAR}';">
+                        <img class="avatar" src="${escapeHtml(avatarUrl)}" alt="profile" style="flex-shrink: 0;" onerror="this.onerror=null; this.src='${GLOBAL_DEFAULT_AVATAR}';">
                         <div style="display: flex; flex-direction: column; min-width: 0; flex-grow: 1; gap: 2px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <div class="name" style="font-size: 14px; font-weight: bold; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${streamerName}</div>
-                                <span class="cat-badge" style="font-size: 11px; color: #00ffa3; background: rgba(0, 255, 163, 0.1); padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(0, 255, 163, 0.2); white-space: nowrap; flex-shrink: 0;">${liveCategory}</span>
+                                <div class="name" style="font-size: 14px; font-weight: bold; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(streamerName)}</div>
+                                <span class="cat-badge" style="font-size: 11px; color: #00ffa3; background: rgba(0, 255, 163, 0.1); padding: 1px 5px; border-radius: 4px; border: 1px solid rgba(0, 255, 163, 0.2); white-space: nowrap; flex-shrink: 0;">${escapeHtml(liveCategory)}</span>
                             </div>
-                            <div class="stream-title" style="font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${liveTitle}</div>
+                            <div class="stream-title" style="font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(liveTitle)}</div>
                         </div>
                     </div>
-                    <div class="live-badge" id="badge-${channelId}" data-viewcount="${viewerCount}" data-opendate="${info.openDate}" style="flex-shrink: 0; margin-left: 10px;">
+                    <div class="live-badge" id="badge-${channelId}" data-viewcount="${viewerCount}" data-opendate="${escapeHtml(info.openDate || '')}" style="flex-shrink: 0; margin-left: 10px;">
                         🔴 ${viewerCount}명 (${duration})
                     </div>
                 </div>
@@ -368,7 +382,15 @@ function openSelectedPopup() {
         const channelId = item.getAttribute('data-channel');
         const infoObj = cachedStreamerData[channelId];
         if (infoObj) {
-            packageArray.push(`${infoObj.url}|||${infoObj.name}|||${infoObj.avatar}|||${channelId}|||${infoObj.title}|||${infoObj.category}`);
+            // 제목에 쉼표가 들어가도 깨지지 않도록 문자열을 이어 붙이지 않고 객체 그대로 넘깁니다.
+            packageArray.push({
+                url: infoObj.url,
+                name: infoObj.name,
+                avatar: infoObj.avatar,
+                channelId: channelId,
+                title: infoObj.title,
+                category: infoObj.category
+            });
         }
 
         // 🛠️ [메모리 해제 고도화] 단순히 pause()만 하지 말고 엔진을 통째로 들어냅니다!
@@ -392,7 +414,7 @@ function openSelectedPopup() {
                 videoEl.src = "";
                 videoEl.load(); // 멈춘 시점까지 자바스크립트가 먹고 있던 캐시 비우기
             }
-            
+
             // 3. 메인 화면에서 비디오 카드 상자 삭제
             targetCard.remove();
         }
@@ -411,7 +433,7 @@ function openSelectedPopup() {
     }
 
     // 6. 진짜 팝업창 안전하게 발사!
-    const finalParam = encodeURIComponent(packageArray.join(','));
+    const finalParam = encodeURIComponent(JSON.stringify(packageArray));
     window.open(`popup.html?data=${finalParam}`, "_blank");
 }
 
