@@ -1,0 +1,503 @@
+/* ─── 💻 글로벌 브라우저 기본 레이아웃 고정 ─── */
+html {
+    /* ❌ [삭제] scrollbar-gutter: stable; -> 우측 끝에 텅 비어있던 흉한 스크롤바 자리를 원천 삭제합니다 */
+    
+    /* 💡 푸터를 바닥에 붙이기 위해 전체 화면 높이를 100%로 인식시킵니다 */
+    height: 100%;
+    scroll-behavior: smooth;
+}
+
+/* ─── 基本 기본 메인 바디 스타일 ─── */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #0e1013;
+    /* 기본 다크 배경 */
+    color: #e3e3e3;
+    padding: 0;
+    margin: 0;
+
+    /* 💡 스티키 푸터 구동을 위한 Flex 설정 */
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    
+    /* ❗ 브라우저 가로 스크롤바가 생기는 현상을 방지합니다 */
+    overflow-x: hidden;
+}
+
+/* ─── 🔑 [신규 추가] 메인 화면 브라우저 스크롤바 영역 완전 소멸 스펙 ─── */
+/* 이 코드가 들어가면 브라우저가 스크롤바 자리가 차지하던 너비 자체를 0으로 지워버리기 때문에,
+   우측 끝에 텅 비어있던 이상한 여백이 완벽하게 사라지고 화면 레이아웃이 우측 베젤 끝까지 칼같이 밀착합니다. */
+::-webkit-scrollbar {
+    width: 0px !important;
+    height: 0px !important;
+    display: none !important; /* 스크롤바 형태 자체를 투명화 숨김 */
+}
+
+/* 파이어폭스 등 기타 브라우저용 스크롤바 숨김 방어선 */
+html, body, .main-content {
+    scrollbar-width: none !important;
+}
+
+/* ─── 🧭 상단 네비게이션 바 스타일 ─── */
+nav {
+    background-color: #141517;
+    padding: 10px 20px;
+    border-bottom: 1px solid #23252a;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+nav .nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    /* 좌측 로고와 우측 메뉴 양끝 정렬 */
+    align-items: center;
+    position: relative;
+    /* 👈 내부 정렬 규칙을 안전하게 지탱하기 위해 추가 */
+}
+
+/* 로고 아이콘과 제목 텍스트를 위아래가 아닌 '가로 한 줄'로 정렬하는 규칙 */
+nav .nav-left-group {
+    display: flex;
+    /* 수평 정렬 */
+    align-items: center;
+    /* 세로 기준 정중앙 맞춤 */
+    gap: 12px;
+    /* 로고와 글자 사이 간격 */
+}
+
+nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    margin-left: 30px; /* 👈 HTML 설계 구조와 완벽 동기화 매칭 여백 */
+    margin-right: auto;
+    /* 👈 오른쪽 공간을 혼자 다 밀어내어, 메뉴 전체를 왼쪽으로 촥 붙게 만듭니다 */
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* 메뉴 리스트 아이템 버튼 스타일 */
+nav li {
+    background-color: #26282c;
+    color: #e3e3e3;
+    padding: 10px 20px;
+    border-radius: 20px;
+    /* 둥근 캡슐 모양 */
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid #333;
+    user-select: none;
+    min-width: 55px;
+    text-align: center;
+}
+
+/* 로고 영역 예외 처리 (투명화) */
+nav li.logo-item {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+/* 버튼 마우스 오버 효과 (로고 아이템 제외) */
+nav li:not(.logo-item):hover {
+    background-color: #00ffa3;
+    color: #141517;
+    border-color: #00ffa3;
+}
+
+/* 버튼 클릭 액션 효과 (로고 아이템 제외) */
+nav li:not(.logo-item):active {
+    transform: scale(0.95);
+}
+
+/* 활성화된(눌러져 있는) 메뉴 버튼 고정 색상 */
+nav li.active {
+    background-color: #00ffa3 !important;
+    color: #141517 !important;
+    border-color: #00ffa3 !important;
+}
+
+/* ─── 📝 하단 본문 컨텐츠 영역 스타일 ─── */
+.main-content {
+    padding: 40px 20px;
+    max-width: 1600px;
+    margin: 0 auto;
+
+    /* 💡 내용이 비어있어도 남는 브라우저 공간을 혼자 다 채워서 푸터를 아래로 밀어냅니다 */
+    flex: 1 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #00ffa3;
+    font-size: 28px;
+}
+
+h3 {
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    color: #00ffa3;
+}
+
+/* 타이머 정보 안내문 스타일 */
+.timer-info {
+    text-align: center;
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+#countdown-text {
+    color: #00ffa3;
+    font-weight: bold;
+}
+
+/* 스트리머 선택 컨트롤러 박스 스타일 */
+.selector-box {
+    background-color: #1f2024;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    border: 1px solid #2d3037;
+}
+
+.selector-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #aaa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* 몇 명 선택했는지 보여주는 카운터 마크 */
+.selection-counter {
+    font-size: 13px;
+    color: #00ffa3;
+    background-color: rgba(0, 255, 163, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 255, 163, 0.3);
+}
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* 커스텀 라벨 스타일 */
+.streamer-label {
+    background-color: #26282c;
+    border: 1px solid #333;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+    transition: all 0.2s;
+}
+
+.streamer-label:hover {
+    border-color: #00ffa3;
+}
+
+.streamer-label input:checked {
+    accent-color: #00ffa3;
+}
+
+.streamer-label input:checked+span {
+    color: #00ffa3;
+}
+
+/* 📺 영상 화면 분할 그리드 스타일 */
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+/* 비디오와 스트리머 상단을 감싸는 카드식 래퍼 */
+.video-card {
+    background-color: #1c1d22;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #2d3037;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+/* 플레이어 위나 아래에 붙을 스트리머 인포 바 */
+.player-info-bar {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: #141517;
+    border-bottom: 1px solid #2d3037;
+}
+
+.player-info-bar .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #00ffa3;
+    margin-right: 10px;
+    object-fit: cover;
+}
+
+.player-info-bar .name {
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-info-bar .live-badge {
+    background-color: #ff4b4b;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* 16:9 래퍼 박스 */
+.video-wrapper {
+    position: relative;
+    padding-top: 56.25%;
+    background-color: #000;
+    width: 100%;
+}
+
+.video-wrapper video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    object-fit: contain;
+    background: black;
+}
+
+#empty-message {
+    grid-column: 1/-1;
+    text-align: center;
+    color: #555;
+    padding: 40px 0;
+}
+
+/* 팝업 버튼 */
+.popup-open-btn {
+    margin-left: 10px;
+    background: #00ffa3;
+    color: #141517;
+    border: none;
+    padding: 8px 8px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.popup-open-btn:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+
+.popup-open-btn:active {
+    transform: scale(0.95);
+}
+
+/* 네이버 로그인/연동해제 영역을 오른쪽 끝으로 밀어주는 CSS */
+#auth-area {
+    margin-left: auto;
+    /* 왼쪽 마진을 자동으로 꽉 채워서 우측 끝으로 밀어버리는 마법의 속성 */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 20px;
+}
+
+/* ─── 📝 글로벌 다크 푸터(Footer) 스타일 규칙 ─── */
+.main-footer {
+    background-color: #0b0c0e;
+    color: #8c929c;
+    padding: 20px;
+    border-top: 1px solid #1f2127;
+    margin-top: 80px;
+    font-size: 13px;
+    line-height: 1.6;
+
+    /* 💡 콘텐츠가 없어도 찌그러지지 않고 고유 형태 유지 */
+    flex-shrink: 0;
+}
+
+.main-footer .footer-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 40px;
+}
+
+.main-footer .footer-section {
+    flex: 1;
+    min-width: 280px;
+}
+
+/* 왼쪽 브랜드 구역 스타일 */
+.main-footer .brand-zone .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.main-footer .brand-zone .footer-logo img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    opacity: 0.8;
+}
+
+.main-footer .brand-zone .footer-logo span {
+    color: #00ffa3;
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: -0.3px;
+}
+
+.main-footer .brand-zone .sub-text {
+    color: #6a707a;
+    margin-bottom: 20px;
+    max-width: 320px;
+}
+
+.main-footer .wak-link-btn {
+    background: #1e2025;
+    color: #e3e3e3;
+    border: 1px solid #31353f;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.main-footer .wak-link-btn:hover {
+    background: #03C75A;
+    color: white;
+    border-color: #03C75A;
+}
+
+/* 💡 링크 구역 정렬 및 배치 최적화 */
+.main-footer .links-zone {
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* 💡 알맹이들(h4, ul)을 왼쪽 시작선에 나란히 정렬 */
+    margin-left: auto !important;
+    /* 💡 박스 덩어리 자체는 화면 가장 우측으로 밀착 */
+    flex: initial;
+    /* 다른 구역과 n분의 1 되던 균등 크기 해제 */
+}
+
+/* 💡 제목만 왼쪽 정렬 보장 */
+.main-footer .links-zone h4 {
+    color: #fff;
+    font-size: 14px;
+    margin-top: 0;
+    margin-bottom: 18px !important;
+    font-weight: bold;
+    text-align: left !important;
+    /* 💡 무조건 왼쪽 정렬 */
+    width: 100%;
+}
+
+/* 📊 푸터 2x2 링크 그리드 구역 */
+.main-footer .links-zone ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, auto));
+    /* 2열 배치 및 넓이 자동 조절 */
+    gap: 12px 40px;
+    /* 상하 12px, 좌우 간격 40px */
+    text-align: left !important;
+    /* 💡 리스트 내부 텍스트도 왼쪽 정렬 */
+}
+
+.main-footer .links-zone li {
+    cursor: pointer;
+    transition: color 0.15s;
+    width: fit-content;
+    white-space: nowrap;
+    /* 글자가 아래로 튕겨 깨지는 현상 원천 방지 */
+    color: #8c929c;
+}
+
+.main-footer .links-zone li:hover {
+    color: #00ffa3;
+    text-decoration: underline;
+}
+
+/* 오른쪽 법적 고지 면책 조항 구역 */
+.main-footer .legal-zone h4 {
+    color: #fff;
+    font-size: 14px;
+    margin-top: 0;
+    margin-bottom: 18px;
+    font-weight: bold;
+}
+
+.main-footer .legal-zone .notice-item {
+    color: #aaa;
+    margin-bottom: 12px;
+}
+
+.main-footer .legal-zone .copyright-item {
+    font-size: 11px;
+    color: #555c66;
+    text-align: justify;
+}
+
+/* 하단 카피라이트 라인 */
+.main-footer .footer-bottom-bar {
+    max-width: 1400px;
+    margin: 40px auto 0 auto;
+    padding-top: 20px;
+    border-top: 1px solid #1a1c22;
+    text-align: center;
+    font-size: 11px;
+    color: #494f57;
+}

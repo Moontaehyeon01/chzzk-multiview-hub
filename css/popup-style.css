@@ -1,0 +1,277 @@
+/* ─── 💻 글로벌 브라우저 기본 레이아웃 고정 ─── */
+html {
+    /* ❌ [삭제] scrollbar-gutter: stable; -> 우측 끝에 텅 비어있던 흉한 스크롤바 자리를 원천 삭제합니다. */
+    
+    /* 💡 창 크기가 조절되더라도 화면 틀이 들썩이지 않도록 브라우저의 기본 스크롤 동작을 고정합니다. */
+    overflow: hidden !important; 
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    /* 💡 외부 전체 패딩을 0으로 만들어 스크롤 꼬임을 방지합니다 */
+    background-color: #0e1013;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    box-sizing: border-box;
+
+    /* 🔥 [핵심 1] 브라우저 창 전체 높이(100vh)를 강제 고정하고 Flex 세로 모드로 배치합니다 */
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden !important; /* 창 자체에 생기는 지저분한 스크롤바를 원천 차단 */
+}
+
+/* ─── 🔑 [신규 추가] 브라우저 스크롤바 공간 소멸 치트키 ─── */
+/* 이 설정을 통해 스크롤바 자리가 차지하던 너비 자체를 0으로 지워버려 
+   오른쪽 영상이 우측 베젤 끝까지 칼같이 달라붙게 만듭니다. */
+::-webkit-scrollbar {
+    width: 0px !important;
+    height: 0px !important;
+    display: none !important;
+}
+
+html, body, .popup-video-grid {
+    scrollbar-width: none !important; /* 파이어폭스 등 기타 브라우저 방어선 */
+}
+
+/* ❌ [기존 유지] 상단 멀티뷰 닫기 버튼이 있는 헤더 바 스타일 고정 */
+.popup-header-bar {
+    flex-shrink: 0;
+    /* 🔥 [핵심 2] 영상이 많아져서 아래서 밀고 올라와도 절대 상단바 높이가 줄어들지 않음 */
+    height: 50px;
+    /* 상단바의 명시적 높이 지정 */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    background: #141517;
+    border-bottom: 1px solid #23252a;
+    box-sizing: border-box;
+}
+
+/* 6인 격자 배치를 유연하게 통제하는 그리드 (기본 틀만 유지) */
+.popup-video-grid {
+    flex-grow: 1;
+    overflow-y: auto;
+    display: grid;
+    align-content: center; /* 2개일 때 중앙 정렬 유지 */
+    
+    gap: 0px !important; 
+    padding: 0px !important; 
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 💡 [기존 유지] 영상 2개일 때는 가로 2열 꽉 차게 */
+.popup-video-grid.cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(auto-fit, minmax(0, 1fr)) !important;
+}
+
+/* 🔥 [기존 유지] 영상이 5개, 6개일 때는 무조건 가로 3열 배치! */
+.popup-video-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr) !important;
+}
+
+/* ─────────────────────────────────────────────────────────
+   🔥 [최종 연동] 컨테이너 수축 제어로 가운데 여백 완벽 제거 모드
+   ───────────────────────────────────────────────────────── */
+
+/* 1. 4개 그리드 판 전체 높이 및 레이아웃 고정 */
+body .popup-video-grid.cols-4 {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: repeat(2, calc((100vh - 50px) / 2)) !important; 
+    height: calc(100vh - 50px) !important;
+    max-height: calc(100vh - 50px) !important;
+    overflow: hidden !important; 
+    box-sizing: border-box !important;
+}
+
+/* 2. 개별 카드 틀 고정 */
+body .popup-video-grid.cols-4 .popup-video-card {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    width: 100% !important;
+    max-height: calc((100vh - 50px) / 2) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    aspect-ratio: unset !important; 
+}
+
+/* 3. ❗ 내부 컨테이너들이 가로로 폭주하지 못하도록 16:9 크기로 강제 수축 및 강제 정렬 */
+body .popup-video-grid.cols-4 .view-flex-container {
+    height: 100% !important;
+    
+    /* 💡 가로폭이 세로 높이에 맞춰서 무조건 정확한 16:9 비율 크기로만 켜지도록 강제합니다.
+       이로 인해 가로로 넓게 퍼져있던 투명한 여백 공간 자체가 물리적으로 사라집니다. */
+    width: calc((100vh - 50px) / 2 * 1.77777778) !important; 
+    
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex-grow: 0 !important; /* 무조건 늘어나려는 성질을 완벽히 압수 */
+}
+
+/* 4. 비디오 섹션도 컨테이너 크기에 맞춤 */
+body .popup-video-grid.cols-4 .video-section {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+}
+
+/* 5. 비디오 태그가 화면에 꽉 차게 contain 정렬 (재생바 절대 안 잘림) */
+body .popup-video-grid.cols-4 .video-section video {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important; 
+}
+
+/* ─── 🔑 가운데 여백을 양옆 외곽 베젤로 밀어버리는 치트키 정렬 ─── */
+
+/* 💡 홀수 번째 카드 (1번, 3번 = 왼쪽 열 영상들)
+   내부 컨테이너를 오른쪽 끝으로 밀어붙여서 가운데 검은 여백을 삭제합니다. */
+body .popup-video-grid.cols-4 .popup-video-card:nth-child(odd) .view-flex-container {
+    margin-left: auto !important;
+    margin-right: 0px !important;
+}
+
+/* 💡 짝수 번째 카드 (2번, 4번 = 오른쪽 열 영상들)
+   내부 컨테이너를 왼쪽 끝으로 밀어붙여서 가운데 검은 여백을 삭제합니다. */
+body .popup-video-grid.cols-4 .popup-video-card:nth-child(even) .view-flex-container {
+    margin-left: 0px !important;
+    margin-right: auto !important;
+}
+/* ───────────────────────────────────────────────────────── */
+
+/* 💡 영상과 채팅창을 가로 한 줄로 배치하는 카드 컨테이너 */
+.popup-video-card {
+    background-color: #1c1d22;
+    
+    /* ★수정: 테두리와 둥근 모서리를 제거해야 영상끼리 이질감 없이 완벽하게 밀착됩니다 */
+    border: none !important; 
+    border-radius: 0px !important; 
+    
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative; /* 💡 내부 정보 바(.popup-info-bar)의 absolute 배치 기준점 선언 */
+
+    /* ❗ 기본값으로 16:9 종횡비를 주되, cols-4에서 덮어씌울 수 있도록 세팅 */
+    aspect-ratio: 16 / 9;
+}
+
+/* 팝업 인포 바 ★호버 애니메이션 추가 수정 */
+.popup-info-bar {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background-color: rgba(20, 21, 23, 0.85); /* 💡 영상 위에 올라가므로 뒤가 은은하게 비치도록 투명도 부여 */
+    border-bottom: 1px solid #2d3037;
+    flex-shrink: 0;
+
+    /* ─── 🔑 마우스 오버 연출을 위한 레이어 공중 부양 ─── */
+    position: absolute;    /* 영상을 가리지 않고 위에 붕 뜨도록 배치 */
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 10;           /* 비디오 플레이어 컨트롤바나 영상보다 무조건 위로 배치 */
+    box-sizing: border-box;
+    
+    /* ─── 🎬 애니메이션 초기 상태 (숨김 처리) ─── */
+    opacity: 0;
+    transform: translateY(-10px); /* 살짝 위로 올라가 있는 상태 */
+    transition: opacity 0.2s ease, transform 0.2s ease; /* 부드럽게 스르륵 켜지는 연출 */
+    pointer-events: none;  /* 평소 마우스 클릭이 뒤의 비디오 플레이어에 들어가도록 클릭 통과 */
+}
+
+/* 🔥 [핵심 추가] 개별 카드 전체에 마우스가 올라가면 상단바를 화면에 전개 */
+.popup-video-card:hover .popup-info-bar {
+    opacity: 1;                  /* 투명도 해제 */
+    transform: translateY(0);    /* 원래 제자리로 내려옴 */
+    pointer-events: auto;        /* 화면에 보일 때는 채팅 열기 버튼 등을 클릭할 수 있게 복구 */
+}
+
+.popup-info-bar .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    margin-right: 8px;
+    object-fit: cover;
+}
+
+.popup-info-bar .name {
+    font-size: 13px;
+    font-weight: bold;
+    flex-grow: 1;
+}
+
+/* 💬 채팅 토글 버튼 스타일 */
+.chat-toggle-btn {
+    background-color: #26282c;
+    color: #00ffa3;
+    border: 1px solid #00ffa3;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.chat-toggle-btn:hover {
+    background-color: #00ffa3;
+    color: #141517;
+}
+
+/* 💡 영상 플레이어와 채팅이 담기는 동적 실행 구역 */
+.view-flex-container {
+    display: flex;
+    flex-grow: 1;
+    position: relative;
+    background: #000;
+    overflow: hidden;
+}
+
+/* 16:9 비율 유지를 위한 비디오 박스 */
+.video-section {
+    flex-grow: 1;
+    position: relative;
+    height: 100%;
+}
+
+.video-section video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* 기본값은 축소 유지 */
+}
+
+/* 💬 실시간 채팅창 구역 (기본값은 숨김 처리, 대역폭 확보) */
+.chat-section {
+    width: 0px;
+    transition: width 0.3s ease;
+    border-left: 0px solid #2d3037;
+    background-color: #141517;
+    overflow: hidden;
+    height: 100%;
+}
+
+/* 버튼을 눌러 open 클래스가 붙으면 350px 전개 */
+.chat-section.open {
+    width: 350px;
+    border-left: 1px solid #2d3037;
+}
+
+.chat-section iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chzzk 멀티뷰 Hub</title>
+
+    <link rel="stylesheet" href="css/index-style.css">
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left-group" onclick="location.href='index.html'" style="cursor: pointer;">
+                <img src="chzzk_Icon/chzzk Icon_02.png" style="width: 35px; height: 35px; display: block;">
+                <h3 style="margin: 0; padding: 0; color: #00ffa3; font-size: 18px; font-weight: bold;">Chzzk 멀티뷰 Hub
+                </h3>
+            </div>
+
+            <ul style="margin-left: 30px;">
+                <li id="nav-follow" class="active" onclick="clickNavMenu('팔로우')">팔로우</li>
+                <li id="nav-multiview" onclick="clickNavMenu('멀티뷰')">멀티뷰</li>
+            </ul>
+
+            <div id="auth-area" style="display: flex; gap: 10px; align-items: center;">
+                <button onclick="loginWithNaver()"
+                    style="background-color: #03C75A; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                    <span style="font-weight: 900;">N</span> 네이버 아이디로 로그인
+                </button>
+            </div>
+
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <h2>
+            <img src="chzzk_Icon/chzzk Icon_02.png"
+                style="width: 35px; height: 35px; vertical-align:middle; margin-right:5px;">
+            치지직 스트리머 팔로우
+        </h2>
+
+        <div class="timer-info">
+            데이터 자동 갱신 주기: 30초 (다음 갱신까지 <span id="countdown-text">30</span>초 남음)
+        </div>
+
+        <div class="management-wrapper">
+            <div class="control-box">
+                <input type="text" id="channel-id-input" placeholder="스트리머 이름 또는 채널 ID 입력" value=""
+                    onkeydown="if(event.key === 'Enter') addStreamer()">
+                <button onclick="addStreamer()">스트리머 추가</button>
+            </div>
+
+            <div class="status-summary-board">
+                <div class="summary-item">
+                    <div class="summary-label">👥 등록된 스트리머</div>
+                    <div class="summary-count" id="total-streamers-count">0명</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">🔴 현재 방송 중</div>
+                    <div class="summary-count live-highlight" id="live-streamers-count">0명</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid" id="dashboard-grid"></div>
+    </div>
+
+    <div class="modal-overlay" id="search-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>🔍 스트리머 선택 허브</span>
+                <button class="modal-close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="search-results-list" id="modal-search-results">
+            </div>
+        </div>
+    </div>
+
+    <script src="js/index-script.js"></script>
+
+</body>
+
+<footer class="main-footer">
+    <div class="footer-container">
+
+        <div class="footer-section brand-zone">
+            <div class="footer-logo">
+                <img src="chzzk_Icon/chzzk Icon_02.png" alt="logo">
+                <span>Chzzk 멀티뷰 Hub</span>
+            </div>
+            <p class="sub-text">KDT2604 MyWeb Project</p>
+        </div>
+
+        <div class="footer-section links-zone">
+            <h4>프로젝트 제작에 도움받은 곳</h4>
+            <ul>
+                <li onclick="window.open('https://soegucup-draft.web.app/index.html', '_blank')">🔍 벤치마킹 사이트</li>
+                <li onclick="window.open('https://developers.chzzk.naver.com/', '_blank')">⚙️ 치지직 API 개발자 센터</li>
+
+                <li onclick="window.open('https://chzzk.naver.com/', '_blank')">⚡ 치지직 공식 사이트</li>
+                <li onclick="window.open('https://developers.naver.com/products/login/api/api.md', '_blank')">⚙️ 네이버 로그인
+                    API 개발자 센터</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom-bar">
+        <p class="notice-item">본 사이트는 비영리 목적으로 제작된 <strong>MYWEB 개인 프로젝트 제작을 위한 사이트</strong>입니다. 치지직 및 네이버 공식 서비스가 아닙니다.
+        </p>
+        &copy; 2026 Chzzk Multiview Hub. An unofficial project dashboard for Chzzk stream multi-viewing.
+    </div>
+</footer>
+
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "chzzk-multiview-hub",
+  "version": "1.0.0",
+  "description": "치지직 스트리머 팔로우 대시보드 + 최대 6채널 멀티뷰 웹 앱 (KDT2604 MyWeb 프로젝트)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

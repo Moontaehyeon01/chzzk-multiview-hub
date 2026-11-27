@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chzzk 멀티뷰 Hub</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+    <link rel="stylesheet" href="css/multiview-style.css">
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <div class="nav-left-group" onclick="location.href='index.html'" style="cursor: pointer;">
+                <img src="chzzk_Icon/chzzk Icon_02.png" style="width: 35px; height: 35px; display: block;">
+                <h3 style="margin: 0; padding: 0; color: #00ffa3; font-size: 18px; font-weight: bold;">Chzzk 멀티뷰 Hub
+                </h3>
+            </div>
+
+            <ul style="margin-left: 30px;">
+                <li id="nav-follow" onclick="clickNavMenu('팔로우')">팔로우</li>
+                <li id="nav-multiview" class="active" onclick="clickNavMenu('멀티뷰')">멀티뷰</li>
+            </ul>
+
+            <div id="auth-area" style="display: flex; gap: 10px; align-items: center;">
+                <button onclick="loginWithNaver()"
+                    style="background-color: #03C75A; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                    <span style="font-weight: 900;">N</span> 네이버 아이디로 로그인
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <h2>🖥️ 치지직 멀티 라이브 뷰어</h2>
+
+        <div class="timer-info">
+            시청자 수 자동 갱신 주기: 30초 (다음 갱신까지 <span id="countdown-text">30</span>초 남음)
+        </div>
+
+        <div class="selector-box">
+            <div class="selector-title">
+                <div>
+                    📺 재생할 스트리머를 다중 선택하세요 (최대 6명)
+                    <button class="popup-open-btn" onclick="openSelectedPopup()">📺 팝업 열기</button>
+                </div>
+                <div class="selection-counter" id="selection-counter">선택됨: 0 / 6</div>
+            </div>
+            <div class="checkbox-group" id="checkbox-group"></div>
+        </div>
+
+        <div class="video-grid" id="video-grid">
+            <p id="empty-message">선택된 방송이 없습니다.</p>
+        </div>
+    </div>
+
+
+    <script src="js/multiview-script.js"></script>
+
+</body>
+
+<footer class="main-footer">
+    <div class="footer-container">
+
+        <div class="footer-section brand-zone">
+            <div class="footer-logo">
+                <img src="chzzk_Icon/chzzk Icon_02.png" alt="logo">
+                <span>Chzzk 멀티뷰 Hub</span>
+            </div>
+            <p class="sub-text">KDT2604 MyWeb Project</p>
+        </div>
+
+        <div class="footer-section links-zone">
+            <h4>프로젝트 제작에 도움받은 곳</h4>
+            <ul>
+                <li onclick="window.open('https://soegucup-draft.web.app/index.html', '_blank')">🔍 벤치마킹 사이트</li>
+                <li onclick="window.open('https://developers.chzzk.naver.com/', '_blank')">⚙️ 치지직 API 개발자 센터</li>
+
+                <li onclick="window.open('https://chzzk.naver.com/', '_blank')">⚡ 치지직 공식 사이트</li>
+                <li onclick="window.open('https://developers.naver.com/products/login/api/api.md', '_blank')">⚙️ 네이버 로그인
+                    API 개발자 센터</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom-bar">
+        <p class="notice-item">본 사이트는 비영리 목적으로 제작된 <strong>MYWEB 개인 프로젝트 제작을 위한 사이트</strong>입니다. 치지직 및 네이버 공식 서비스가 아닙니다.
+        </p>
+        &copy; 2026 Chzzk Multiview Hub. An unofficial project dashboard for Chzzk stream multi-viewing.
+    </div>
+</footer>
+
+</html>
