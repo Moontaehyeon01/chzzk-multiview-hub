@@ -603,4 +603,18 @@ h3 {
     #auth-area > div {
         gap: 8px !important;
     }
+
+    /* 영상 카드 위 정보 줄: 이름이 잘리지 않게 시청자 수 배지를 다음 줄로 */
+    .player-info-bar {
+        flex-wrap: wrap !important;
+        row-gap: 6px;
+    }
+
+    .player-info-bar > div:first-child {
+        flex-basis: 100%;
+    }
+
+    .player-info-bar .live-badge {
+        margin-left: auto !important;
+    }
 }
